@@ -1,0 +1,408 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WSN Energy Prediction</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #eef3f8;
+    color: #172b4d;
+}
+
+header {
+    background: #102b4e;
+    color: white;
+    padding: 25px;
+    text-align: center;
+}
+
+header h1 {
+    margin-bottom: 10px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 25px auto;
+    padding: 15px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px #00000012;
+}
+
+.card h3 {
+    color: #60738b;
+    font-size: 14px;
+}
+
+.card h2 {
+    margin-top: 12px;
+    color: #087e8b;
+    font-size: 28px;
+}
+
+.section {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 12px #00000012;
+}
+
+.section h2 {
+    margin-bottom: 20px;
+    color: #102b4e;
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+input, select {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+}
+
+button {
+    background: #087e8b;
+    color: white;
+    border: none;
+    padding: 13px 25px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 15px;
+    margin-right: 8px;
+}
+
+button:hover {
+    background: #065e68;
+}
+
+.reset {
+    background: #64748b;
+}
+
+.result {
+    margin-top: 20px;
+    padding: 18px;
+    background: #e4f7f4;
+    border-left: 5px solid #087e8b;
+    border-radius: 6px;
+    display: none;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 13px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+}
+
+th {
+    background: #eaf1f8;
+}
+
+.bar {
+    background: #e2e8f0;
+    height: 15px;
+    border-radius: 10px;
+    margin: 10px 0 18px;
+    overflow: hidden;
+}
+
+.fill {
+    height: 100%;
+    background: #087e8b;
+    border-radius: 10px;
+}
+
+.steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+}
+
+.step {
+    background: #edf5fa;
+    padding: 18px;
+    border-radius: 8px;
+    text-align: center;
+}
+
+footer {
+    background: #102b4e;
+    color: white;
+    text-align: center;
+    padding: 18px;
+    margin-top: 30px;
+}
+
+@media(max-width:600px) {
+    .container {
+        padding: 10px;
+    }
+    .section {
+        padding: 16px;
+        overflow-x: auto;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Wireless Sensor Network</h1>
+    <p>Energy Consumption Prediction Using Machine Learning</p>
+</header>
+
+<div class="container">
+
+    <div class="cards">
+        <div class="card">
+            <h3>Active Sensor Nodes</h3>
+            <h2 id="activeNodes">5</h2>
+        </div>
+
+        <div class="card">
+            <h3>Average Remaining Energy</h3>
+            <h2 id="avgEnergy">72%</h2>
+        </div>
+
+        <div class="card">
+            <h3>Predicted Energy Usage</h3>
+            <h2 id="predictedEnergy">--</h2>
+        </div>
+
+        <div class="card">
+            <h3>Network Health</h3>
+            <h2 id="networkHealth">Good</h2>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Energy Consumption Prediction</h2>
+
+        <div class="form-group">
+            <label>Select Sensor Node</label>
+            <select id="node">
+                <option value="1">Sensor Node 1</option>
+                <option value="2">Sensor Node 2</option>
+                <option value="3">Sensor Node 3</option>
+                <option value="4">Sensor Node 4</option>
+                <option value="5">Sensor Node 5</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Packets Transmitted</label>
+            <input type="number" id="sent" value="100" min="0">
+        </div>
+
+        <div class="form-group">
+            <label>Packets Received</label>
+            <input type="number" id="received" value="90" min="0">
+        </div>
+
+        <div class="form-group">
+            <label>Idle Time (seconds)</label>
+            <input type="number" id="idle" value="20" min="0">
+        </div>
+
+        <div class="form-group">
+            <label>Distance from Base Station (meters)</label>
+            <input type="number" id="distance" value="30" min="0">
+        </div>
+
+        <button onclick="predictEnergy()">Predict Energy Usage</button>
+        <button class="reset" onclick="resetForm()">Reset</button>
+
+        <div class="result" id="result">
+            <h3>Prediction Result</h3>
+            <p id="resultText"></p>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Sensor Node Energy Levels</h2>
+        <div id="energyBars"></div>
+    </div>
+
+    <div class="section">
+        <h2>Sensor Node Details</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Node</th>
+                    <th>Remaining Energy</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="nodeTable"></tbody>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>Project Methodology</h2>
+        <div class="steps">
+            <div class="step">
+                <h3>1. Data Collection</h3>
+                <p>Collect sensor network data.</p>
+            </div>
+            <div class="step">
+                <h3>2. Preprocessing</h3>
+                <p>Clean and prepare the dataset.</p>
+            </div>
+            <div class="step">
+                <h3>3. ML Prediction</h3>
+                <p>Predict energy consumption.</p>
+            </div>
+            <div class="step">
+                <h3>4. Evaluation</h3>
+                <p>Evaluate prediction accuracy.</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<footer>
+    <p>Wireless Sensor Network Energy Consumption Prediction</p>
+    <p>Mini Project Demonstration</p>
+</footer>
+
+<script>
+let energies = [85, 70, 65, 78, 62];
+
+function updateDashboard() {
+    let average = energies.reduce((a, b) => a + b, 0) / energies.length;
+
+    document.getElementById("avgEnergy").innerText =
+        average.toFixed(1) + "%";
+
+    document.getElementById("activeNodes").innerText =
+        energies.filter(e => e > 0).length;
+
+    document.getElementById("networkHealth").innerText =
+        average > 60 ? "Good" : average > 30 ? "Average" : "Low";
+
+    let bars = "";
+    let table = "";
+
+    energies.forEach((energy, index) => {
+        let status = energy > 50 ? "Active" :
+                     energy > 20 ? "Low Energy" : "Critical";
+
+        bars += `
+            <p>Sensor Node ${index + 1} - ${energy}%</p>
+            <div class="bar">
+                <div class="fill" style="width:${energy}%"></div>
+            </div>
+        `;
+
+        table += `
+            <tr>
+                <td>Node ${index + 1}</td>
+                <td>${energy}%</td>
+                <td>${status}</td>
+            </tr>
+        `;
+    });
+
+    document.getElementById("energyBars").innerHTML = bars;
+    document.getElementById("nodeTable").innerHTML = table;
+}
+
+function predictEnergy() {
+    let sent = Number(document.getElementById("sent").value);
+    let received = Number(document.getElementById("received").value);
+    let idle = Number(document.getElementById("idle").value);
+    let distance = Number(document.getElementById("distance").value);
+    let node = Number(document.getElementById("node").value);
+
+    if (![sent, received, idle, distance].every(Number.isFinite) ||
+        sent < 0 || received < 0 || idle < 0 || distance < 0 ||
+        !Number.isInteger(sent) || !Number.isInteger(received) ||
+        received > sent) {
+        alert("Enter valid non-negative values. Received packets cannot exceed transmitted packets.");
+        return;
+    }
+
+    // Illustrative formula for classroom demonstration only.
+    let usage = (sent * 0.015) +
+                (received * 0.008) +
+                (idle * 0.01) +
+                (distance * 0.025);
+
+    usage = Math.min(usage, energies[node - 1]);
+
+    let remaining = Math.max(0, energies[node - 1] - usage);
+
+    document.getElementById("predictedEnergy").innerText =
+        usage.toFixed(2) + "%";
+
+    document.getElementById("resultText").innerHTML =
+        "Selected Sensor Node: " + node +
+        "<br>Estimated Energy Consumption: " + usage.toFixed(2) + "%" +
+        "<br>Estimated Remaining Energy: " + remaining.toFixed(2) + "%" +
+        "<br>Status: " + (remaining > 50 ? "Healthy" :
+                          remaining > 20 ? "Low Energy" : "Critical");
+
+    energies[node - 1] = remaining;
+
+    document.getElementById("result").style.display = "block";
+
+    updateDashboard();
+}
+
+function resetForm() {
+    document.getElementById("node").value = "1";
+    document.getElementById("sent").value = 100;
+    document.getElementById("received").value = 90;
+    document.getElementById("idle").value = 20;
+    document.getElementById("distance").value = 30;
+    document.getElementById("result").style.display = "none";
+    document.getElementById("predictedEnergy").innerText = "--";
+
+    energies = [85, 70, 65, 78, 62];
+
+    updateDashboard();
+}
+
+updateDashboard();
+</script>
+
+</body>
+</html>
